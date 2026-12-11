@@ -42,6 +42,7 @@ public extension PostcardEditorConfiguration {
   ///
   /// Sets editor role, touch gestures, camera clamping, and global scopes.
   static let defaultPreCreateScene: OnCreate.Callback = { engine in
+    try engine.editor.setSettingBool("clip/defaultTransitionOverlapEnabled", value: false)
     try engine.editor.setRole("Adopter")
     try engine.editor.setSettingEnum("camera/clamping/overshootMode", value: "Center")
 
@@ -51,6 +52,9 @@ public extension PostcardEditorConfiguration {
     try engine.editor.setSettingBool("touch/dragStartCanSelect", value: false)
     try engine.editor.setSettingEnum("touch/pinchAction", value: "Zoom")
     try engine.editor.setSettingEnum("touch/rotateAction", value: "None")
+
+    // Press and hold an image, then drag it onto another image to exchange the two.
+    try engine.editor.setSettingBool("dragToSwapFills/enabled", value: true)
 
     try ([
       "appearance/adjustments", "appearance/filter", "appearance/effect",
@@ -70,10 +74,12 @@ public extension PostcardEditorConfiguration {
   /// Loads the built-in empty postcard scene.
   static let defaultCreateScene: OnCreate.Callback = { engine in
     // highlight-starter-kit-on-create-scene
-    let sceneURL = Bundle(for: PostcardEditorConfiguration.self).url(
-      forResource: "postcard-empty",
-      withExtension: "scene",
-    )!
+    #if SWIFT_PACKAGE
+      let bundle = Bundle.module
+    #else
+      let bundle = Bundle(for: PostcardEditorConfiguration.self)
+    #endif
+    let sceneURL = bundle.url(forResource: "postcard-empty", withExtension: "scene")!
     try await engine.scene.load(from: sceneURL)
     // highlight-starter-kit-on-create-scene
   }
@@ -86,18 +92,31 @@ public extension PostcardEditorConfiguration {
     let sourceIDs = [
       "ly.img.sticker", "ly.img.vector.shape", "ly.img.filter", "ly.img.color.palette",
       "ly.img.effect", "ly.img.blur", "ly.img.typeface", "ly.img.crop.presets",
-      "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.curves", "ly.img.text.components",
+      "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.designs",
+      "ly.img.text.curves", "ly.img.text.components",
       "ly.img.image",
     ]
-    try await withThrowingTaskGroup(of: String.self) { group in
-      for id in sourceIDs {
-        group.addTask {
+    // Main-actor tasks, because the engine stays on the main actor. The loads overlap at their awaits.
+    let loads = sourceIDs.map { id in
+      Task { @MainActor in
+        do {
           try await engine.asset.addLocalAssetSourceFromJSON(
             baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
           )
+        } catch let error as EngineError
+          where id == "ly.img.text.designs" && error.catalogCode == .fetchJsonFetchFailed {
+          // Older asset bundles do not include Text Designs.
         }
       }
-      for try await _ in group {}
+    }
+    // The loads are unstructured tasks, so they get the cancel of the caller only from this handler.
+    try await withTaskCancellationHandler {
+      defer { loads.forEach { $0.cancel() } }
+      for load in loads {
+        try await load.value
+      }
+    } onCancel: {
+      loads.forEach { $0.cancel() }
     }
 
     try engine.asset.addLocalSource(
@@ -111,8 +130,8 @@ public extension PostcardEditorConfiguration {
 
   /// Configures postcard-specific layout and permission behavior.
   static let defaultPostCreateScene: OnCreate.Callback = { engine in
-    if let stack = try engine.block.find(byType: .stack).first {
-      try engine.block.setEnum(stack, property: "stack/axis", value: "Horizontal")
+    if try engine.scene.getAutoLayout() != nil {
+      try engine.scene.setAutoLayout(.horizontal)
     }
 
     try engine.editor.setGlobalScope(key: "editor/add", value: .defer)

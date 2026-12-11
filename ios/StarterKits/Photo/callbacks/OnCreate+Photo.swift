@@ -42,6 +42,7 @@ public extension PhotoEditorConfiguration {
   ///
   /// Sets editor role, touch gestures, camera clamping, and global scopes.
   static let defaultPreCreateScene: OnCreate.Callback = { engine in
+    try engine.editor.setSettingBool("clip/defaultTransitionOverlapEnabled", value: false)
     try engine.editor.setRole("Adopter")
     try engine.editor.setSettingEnum("camera/clamping/overshootMode", value: "Center")
 
@@ -51,6 +52,9 @@ public extension PhotoEditorConfiguration {
     try engine.editor.setSettingBool("touch/dragStartCanSelect", value: false)
     try engine.editor.setSettingEnum("touch/pinchAction", value: "Zoom")
     try engine.editor.setSettingEnum("touch/rotateAction", value: "None")
+
+    // Press and hold an image, then drag it onto another image to exchange the two.
+    try engine.editor.setSettingBool("dragToSwapFills/enabled", value: true)
 
     try ([
       "appearance/adjustments", "appearance/filter", "appearance/effect",
@@ -70,7 +74,12 @@ public extension PhotoEditorConfiguration {
   /// Creates a scene from the default photo image.
   static let defaultCreateScene: OnCreate.Callback = { engine in
     // highlight-starter-kit-on-create-scene
-    let imageURL = Bundle(for: PhotoEditorConfiguration.self).url(forResource: "photo-ui-empty", withExtension: "png")!
+    #if SWIFT_PACKAGE
+      let bundle = Bundle.module
+    #else
+      let bundle = Bundle(for: PhotoEditorConfiguration.self)
+    #endif
+    let imageURL = bundle.url(forResource: "photo-ui-empty", withExtension: "png")!
     try await engine.scene.create(fromImage: imageURL)
     // highlight-starter-kit-on-create-scene
   }
@@ -83,18 +92,31 @@ public extension PhotoEditorConfiguration {
     let defaultSourceIDs = [
       "ly.img.sticker", "ly.img.vector.shape", "ly.img.filter", "ly.img.color.palette",
       "ly.img.effect", "ly.img.blur", "ly.img.typeface", "ly.img.crop.presets",
-      "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.curves", "ly.img.text.components",
+      "ly.img.page.presets", "ly.img.text", "ly.img.text.styles", "ly.img.text.designs",
+      "ly.img.text.curves", "ly.img.text.components",
       "ly.img.image",
     ]
-    try await withThrowingTaskGroup(of: String.self) { group in
-      for id in defaultSourceIDs {
-        group.addTask {
+    // Main-actor tasks, because the engine stays on the main actor. The loads overlap at their awaits.
+    let loads = defaultSourceIDs.map { id in
+      Task { @MainActor in
+        do {
           try await engine.asset.addLocalAssetSourceFromJSON(
             baseURL.appendingPathComponent(id).appendingPathComponent("content.json"),
           )
+        } catch let error as EngineError
+          where id == "ly.img.text.designs" && error.catalogCode == .fetchJsonFetchFailed {
+          // Older asset bundles do not include Text Designs.
         }
       }
-      for try await _ in group {}
+    }
+    // The loads are unstructured tasks, so they get the cancel of the caller only from this handler.
+    try await withTaskCancellationHandler {
+      defer { loads.forEach { $0.cancel() } }
+      for load in loads {
+        try await load.value
+      }
+    } onCancel: {
+      loads.forEach { $0.cancel() }
     }
 
     try engine.asset.addSource(PhotoRollAssetSource(engine: engine))
@@ -123,7 +145,7 @@ public extension PhotoEditorConfiguration {
       throw EditorError("A single page is required for this operation.")
     }
     if withImageFill {
-      guard try engine.block.getType(engine.block.getFill(page)) == FillType.image.rawValue else {
+      guard let fill = try engine.block.getFill(page), try engine.block.getType(fill) == FillType.image.rawValue else {
         throw EditorError("A single page with an image fill is required for this operation.")
       }
     }

@@ -7,7 +7,9 @@ import ly.img.editor.configuration.design.DesignConfigurationBuilder
 import ly.img.editor.core.library.data.AssetSourceType
 import ly.img.editor.core.library.data.SystemGalleryAssetSource
 import ly.img.editor.core.library.data.SystemGalleryPermission
-import ly.img.engine.DesignBlockType
+import ly.img.engine.EngineErrorCode
+import ly.img.engine.EngineException
+import ly.img.engine.SceneAutoLayoutDirection
 
 /**
  * The callback that is invoked when the editor is created.
@@ -43,12 +45,17 @@ suspend fun DesignConfigurationBuilder.onCreate(
  * The callback that is invoked before the scene is created.
  */
 fun DesignConfigurationBuilder.onPreCreateScene() {
+    editorContext.engine.editor.setSettingBoolean(keypath = "clip/defaultTransitionOverlapEnabled", value = false)
     showLoading = true
     // Enable horizontal sliding between pages
     editorContext.engine.editor.setSettingBoolean(
         keypath = "features/pageCarouselEnabled",
         value = true,
     )
+    // Press and hold an image, then drag it onto another image to exchange the two.
+    editorContext.engine.editor.setSettingBoolean(keypath = "dragToSwapFills/enabled", value = true)
+    // Show the controls of linked text blocks on the canvas.
+    editorContext.engine.editor.setSettingBoolean(keypath = "linkedText/showControls", value = true)
 }
 
 /**
@@ -80,15 +87,20 @@ suspend fun DesignConfigurationBuilder.onLoadAssetSources() {
             "ly.img.page.presets",
             "ly.img.text",
             "ly.img.text.styles",
+            "ly.img.text.designs",
             "ly.img.text.curves",
             "ly.img.text.components",
             "ly.img.image",
         )
         sourceIds.forEach { id ->
             launch {
-                editorContext.engine.asset.addLocalSourceFromJSON(
-                    contentUri = "$baseUri/$id/content.json".toUri(),
-                )
+                try {
+                    editorContext.engine.asset.addLocalSourceFromJSON(
+                        contentUri = "$baseUri/$id/content.json".toUri(),
+                    )
+                } catch (error: EngineException) {
+                    if (id != "ly.img.text.designs" || error.code != EngineErrorCode.FETCH_JSON_FETCH_FAILED) throw error
+                }
             }
         }
     }
@@ -129,16 +141,13 @@ suspend fun DesignConfigurationBuilder.onLoadAssetSources() {
  * The callback that is invoked right after [onCreateScene], after the scene is created.
  */
 fun DesignConfigurationBuilder.onPostCreateScene() {
-    editorContext.engine.block
-        .findByType(DesignBlockType.Stack)
-        .firstOrNull()
+    val engine = editorContext.engine
+    engine.scene
+        .get()
+        ?.takeIf { engine.scene.getAutoLayout(it) != null }
         ?.let {
-            // Display all pages in a horizontal stack.
-            editorContext.engine.block.setEnum(
-                block = it,
-                property = "stack/axis",
-                value = "Horizontal",
-            )
+            // Display all pages side by side.
+            engine.scene.setAutoLayout(it, SceneAutoLayoutDirection.HORIZONTAL)
         }
 }
 

@@ -1,9 +1,14 @@
+@file:OptIn(UnstableEditorApi::class)
+
 package ly.img.editor.configuration.video.callback
 
 import kotlinx.coroutines.CancellationException
 import ly.img.editor.configuration.video.VideoConfigurationBuilder
 import ly.img.editor.configuration.video.model.ExportStatus
+import ly.img.editor.core.UnstableEditorApi
+import ly.img.engine.ExportVideoOptions
 import ly.img.engine.MimeType
+import ly.img.engine.VideoBitrate
 import java.nio.ByteBuffer
 
 /**
@@ -27,6 +32,8 @@ suspend fun VideoConfigurationBuilder.onExport(
     },
 ) {
     try {
+        // Null below the minimum video duration: the overlay then shows the limit, and no export starts.
+        videoExportDuration() ?: return
         preExport()
         val result = exportByteBuffer()
         postExport(result)
@@ -45,7 +52,7 @@ fun VideoConfigurationBuilder.onPreExport() {
 }
 
 /**
- * The callback that exports the content of the editor into [ByteBuffer].
+ * The callback that exports the content of the editor into [ByteBuffer], at most the maximum video duration.
  */
 // highlight-starter-kit-on-export-byte-buffer
 suspend fun VideoConfigurationBuilder.onExportByteBuffer(): ByteBuffer {
@@ -53,7 +60,7 @@ suspend fun VideoConfigurationBuilder.onExportByteBuffer(): ByteBuffer {
     return editorContext.engine.block.exportVideo(
         block = targetDesignBlock,
         timeOffset = 0.0,
-        duration = editorContext.engine.block.getDuration(targetDesignBlock),
+        duration = requireNotNull(videoExportDuration(targetDesignBlock)) { "The video is shorter than the minimum duration." },
         mimeType = MimeType.MP4,
         progressCallback = { progress ->
             val lastExportStatus = exportStatus
@@ -63,6 +70,8 @@ suspend fun VideoConfigurationBuilder.onExportByteBuffer(): ByteBuffer {
                 exportStatus = ExportStatus.Loading(progress = newProgress)
             }
         },
+        // videoBitrate: VideoBitrate.Auto derives a bounded bitrate from the resolution/framerate.
+        options = ExportVideoOptions(videoBitrate = VideoBitrate.Auto),
     )
 }
 // highlight-starter-kit-on-export-byte-buffer
