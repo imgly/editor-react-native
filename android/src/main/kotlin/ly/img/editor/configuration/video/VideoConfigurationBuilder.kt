@@ -2,6 +2,7 @@ package ly.img.editor.configuration.video
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import ly.img.editor.BasicConfigurationBuilder
 import ly.img.editor.configuration.video.callback.onCreate
@@ -15,9 +16,13 @@ import ly.img.editor.configuration.video.component.rememberNavigationBar
 import ly.img.editor.configuration.video.component.rememberOverlay
 import ly.img.editor.configuration.video.model.ExportStatus
 import ly.img.editor.core.EditorScope
+import ly.img.editor.core.ExportFormat
 import ly.img.editor.core.ScopedProperty
 import ly.img.editor.core.component.EditorComponent
+import ly.img.editor.core.configuration.EditorLayout
 import ly.img.editor.core.event.EditorEvent
+import ly.img.editor.core.exportsChosenFormat
+import ly.img.editor.core.library.AssetLibrary
 
 /**
  * Configuration builder class for video editor starter kit.
@@ -40,6 +45,24 @@ class VideoConfigurationBuilder : BasicConfigurationBuilder() {
         initial = false,
     )
 
+    // highlight-starter-kit-layout
+    /**
+     * The layout of the editor. The SDK default is [EditorLayout.STACKED]; change the initial value to change the kit's
+     * layout. [EditorLayout.SIDE_BY_SIDE] puts the timeline beside the canvas where the editor is wide enough, and its
+     * documentation says where that is. The optional layout button in the navigation bar changes it live.
+     */
+    var layoutPreference: EditorLayout by editorContext.mutableStateOf(
+        key = KEY_STATE_LAYOUT,
+        initial = EditorLayout.SIDE_BY_SIDE,
+    )
+
+    /**
+     * How the editor arranges the canvas and the timeline. It follows [layoutPreference].
+     * Check parent class declaration for more details.
+     */
+    override var layout: ScopedProperty<EditorScope, EditorLayout>? = { layoutPreference }
+    // highlight-starter-kit-layout
+
     /**
      * The callback that is invoked when the editor is created.
      * Check parent class declaration for more details.
@@ -60,7 +83,7 @@ class VideoConfigurationBuilder : BasicConfigurationBuilder() {
      * The callback that is invoked when the export button is clicked.
      * Check parent class declaration for more details.
      */
-    override var onExport: (suspend EditorScope.() -> Unit)? = {
+    override var onExport: (suspend EditorScope.() -> Unit)? = exportsChosenFormat(ExportFormat.Kind.VIDEO) {
         onExport()
     }
 
@@ -79,6 +102,14 @@ class VideoConfigurationBuilder : BasicConfigurationBuilder() {
      */
     override var onError: (suspend EditorScope.(Throwable) -> Unit)? = {
         error = it
+    }
+
+    /**
+     * The configuration of the asset library. It includes video and audio resources, so the gallery offers videos too.
+     * Check parent class declaration for more details.
+     */
+    override var assetLibrary: ScopedProperty<EditorScope, AssetLibrary?>? = {
+        remember { AssetLibrary.getDefault(includeAVResources = true) }
     }
 
     /**
@@ -134,6 +165,7 @@ class VideoConfigurationBuilder : BasicConfigurationBuilder() {
     }
 
     companion object {
+        const val KEY_STATE_LAYOUT = "ly.img.editor.configuration.video.state.layout"
         const val KEY_STATE_EXPORT_STATUS = "ly.img.editor.configuration.video.state.exportStatus"
         const val KEY_STATE_SHOW_CANCEL_EXPORT_CONFIRMATION_DIALOG =
             "ly.img.editor.configuration.video.state.showCancelExportConfirmationDialog"

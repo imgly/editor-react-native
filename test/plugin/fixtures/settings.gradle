@@ -1,0 +1,5 @@
+// Fixture: the in-repo way to resolve the plugin, through an included build.
+pluginManagement {
+    includeBuild("../../../../../../../bindings/android/traits-gradle-plugin")
+}
+include ':app'

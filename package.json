@@ -1,6 +1,10 @@
 {
   "name": "@imgly/editor-react-native",
-  "version": "1.79.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imgly/ubq.git"
+  },
+  "version": "1.89.0-rc.3",
   "description": "CreativeEditor SDK for React Native - enable photo, video and design editing for your users on iOS and Android.",
   "react-native": "index.js",
   "source": "index.js",
@@ -12,6 +16,10 @@
     "android",
     "ios",
     "IMGLYEditorModule.podspec",
+    "imgly_traits.rb",
+    "traits.json",
+    "app.plugin.js",
+    "plugin",
     "README.md",
     "LICENSE.md",
     "!android/build",
@@ -36,7 +44,13 @@
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": "*"
+    "react-native": "*",
+    "expo": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    }
   },
   "codegenConfig": {
     "name": "IMGLYEditorModuleSpec",
@@ -45,5 +59,8 @@
     "android": {
       "javaPackageName": "ly.img.editor.reactnative.module"
     }
+  },
+  "swiftpmConfig": {
+    "name": "EditorReactNative"
   }
 }
