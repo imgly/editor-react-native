@@ -1,0 +1,13 @@
+// @imgly/traits plugin begin
+plugins { id 'ly.img.engine.traits' }
+// @imgly/traits plugin end
+apply plugin: "com.android.application"
+
+android {
+    namespace "com.example"
+}
+// @imgly/traits begin
+imglyTraits {
+    enabled('image_qoi_decode')
+}
+// @imgly/traits end
