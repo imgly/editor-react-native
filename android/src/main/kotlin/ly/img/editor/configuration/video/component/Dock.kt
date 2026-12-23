@@ -12,6 +12,7 @@ import ly.img.editor.core.component.Dock
 import ly.img.editor.core.component.EditorTrigger
 import ly.img.editor.core.component.remember
 import ly.img.editor.core.component.rememberAudiosLibrary
+import ly.img.editor.core.component.rememberCaptions
 import ly.img.editor.core.component.rememberOverlaysLibrary
 import ly.img.editor.core.component.rememberResizeAll
 import ly.img.editor.core.component.rememberStickersAndShapesLibrary
@@ -19,9 +20,11 @@ import ly.img.editor.core.component.rememberSystemCamera
 import ly.img.editor.core.component.rememberSystemGallery
 import ly.img.editor.core.component.rememberTextLibrary
 import ly.img.editor.core.component.rememberVoiceoverRecord
+import ly.img.editor.core.event.EditorEvent
 import ly.img.editor.core.iconpack.AddCameraBackground
 import ly.img.editor.core.iconpack.AddGalleryBackground
 import ly.img.editor.core.iconpack.IconPack
+import ly.img.editor.core.sheet.SheetType
 
 /**
  * The configuration of the component that is displayed as horizontal list of items at the bottom of the editor.
@@ -47,6 +50,14 @@ fun VideoConfigurationBuilder.rememberDock() = Dock.remember {
             add {
                 Dock.Button.rememberSystemGallery {
                     vectorIcon = { IconPack.AddGalleryBackground }
+                    onClick = {
+                        val assetLibrary = requireNotNull(editorContext.configuration.value?.assetLibrary)
+                        editorContext.eventHandler.send(
+                            EditorEvent.Sheet.Open(
+                                SheetType.LibraryAdd(libraryCategory = assetLibrary.gallery(), addToBackgroundTrack = true),
+                            ),
+                        )
+                    }
                 }
             }
             add {
@@ -60,6 +71,7 @@ fun VideoConfigurationBuilder.rememberDock() = Dock.remember {
             add { Dock.Button.rememberOverlaysLibrary() }
             add { Dock.Button.rememberTextLibrary() }
             add { Dock.Button.rememberStickersAndShapesLibrary() }
+            add { Dock.Button.rememberCaptions() }
             add { Dock.Button.rememberAudiosLibrary() }
             add { Dock.Button.rememberVoiceoverRecord() }
             add { Dock.Button.rememberResizeAll() }

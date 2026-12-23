@@ -2,6 +2,9 @@ import Foundation
 import IMGLYEditor
 import IMGLYEngine
 
+// The saved scene stays on this device, so it keeps photo library `ph` URLs, as the Android side keeps `content` URIs.
+private let sceneSchemes = ["blob", "bundle", "file", "http", "https", "ph"]
+
 /// An extension that provides convenience methods for `OnExport` calls.
 public extension OnExport {
   /// Exports the asset to an `EditorResult`.
@@ -16,7 +19,7 @@ public extension OnExport {
     let helper = ExportHelper()
     let (data, type) = try await OnExport.export(engine, mimeType: mimeType)
     let file = try helper.saveFile(data, type)
-    let scene = try await engine.scene.saveToString()
+    let scene = try await engine.scene.saveToString(allowedResourceSchemes: sceneSchemes)
     let localScene = try helper.saveScene(scene)
 
     var thumbnail: URL?
@@ -48,7 +51,7 @@ public extension OnExport {
     let helper = ExportHelper()
     let (data, type) = try await OnExport.exportVideo(engine, eventHandler, mimeType: mimeType)
     let file = try helper.saveFile(data, type)
-    let scene = try await engine.scene.saveToString()
+    let scene = try await engine.scene.saveToString(allowedResourceSchemes: sceneSchemes)
     let localScene = try helper.saveScene(scene)
 
     var thumbnail: URL?

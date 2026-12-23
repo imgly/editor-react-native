@@ -1,0 +1,386 @@
+[
+  {
+    "direction": "decode",
+    "format": "tga",
+    "id": "image_tga_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_tga_decode"
+    ],
+    "id": "image_tga"
+  },
+  {
+    "direction": "decode",
+    "format": "ico",
+    "id": "image_ico_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_ico_decode"
+    ],
+    "id": "image_ico"
+  },
+  {
+    "direction": "decode",
+    "format": "qoi",
+    "id": "image_qoi_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "direction": "encode",
+    "format": "qoi",
+    "id": "image_qoi_encode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_qoi_decode",
+      "image_qoi_encode"
+    ],
+    "id": "image_qoi"
+  },
+  {
+    "direction": "decode",
+    "format": "netpbm",
+    "id": "image_netpbm_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "direction": "encode",
+    "format": "netpbm",
+    "id": "image_netpbm_encode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_netpbm_decode",
+      "image_netpbm_encode"
+    ],
+    "id": "image_netpbm"
+  },
+  {
+    "direction": "decode",
+    "format": "dib",
+    "id": "image_dib_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "direction": "encode",
+    "format": "dib",
+    "id": "image_dib_encode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_dib_decode",
+      "image_dib_encode"
+    ],
+    "id": "image_dib"
+  },
+  {
+    "direction": "decode",
+    "format": "tiff",
+    "id": "image_tiff_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "direction": "encode",
+    "format": "tiff",
+    "id": "image_tiff_encode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_tiff_decode",
+      "image_tiff_encode"
+    ],
+    "id": "image_tiff"
+  },
+  {
+    "direction": "decode",
+    "format": "raw",
+    "id": "image_raw_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_raw_decode"
+    ],
+    "id": "image_raw"
+  },
+  {
+    "direction": "decode",
+    "format": "exr",
+    "id": "image_exr_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "direction": "encode",
+    "format": "exr",
+    "id": "image_exr_encode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_exr_decode",
+      "image_exr_encode"
+    ],
+    "id": "image_exr"
+  },
+  {
+    "direction": "decode",
+    "format": "radiance",
+    "id": "image_radiance_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_radiance_decode"
+    ],
+    "id": "image_radiance"
+  },
+  {
+    "direction": "decode",
+    "format": "pfm",
+    "id": "image_pfm_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_pfm_decode"
+    ],
+    "id": "image_pfm"
+  },
+  {
+    "builtIn": [
+      "ios",
+      "macos"
+    ],
+    "direction": "decode",
+    "format": "heic",
+    "id": "image_heic_decode",
+    "optIn": [
+      "web",
+      "node",
+      "android",
+      "linux",
+      "windows"
+    ],
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_heic_decode"
+    ],
+    "id": "image_heic"
+  },
+  {
+    "direction": "decode",
+    "format": "jxl",
+    "id": "image_jxl_decode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "direction": "encode",
+    "format": "jxl",
+    "id": "image_jxl_encode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_jxl_decode",
+      "image_jxl_encode"
+    ],
+    "id": "image_jxl"
+  },
+  {
+    "direction": "encode",
+    "format": "avif",
+    "id": "image_avif_encode",
+    "platforms": [
+      "web",
+      "node",
+      "ios",
+      "macos",
+      "android",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "expands": [
+      "image_avif_encode"
+    ],
+    "id": "image_avif"
+  },
+  {
+    "expands": [
+      "image_tga_decode",
+      "image_ico_decode",
+      "image_qoi_decode",
+      "image_qoi_encode",
+      "image_netpbm_decode",
+      "image_netpbm_encode",
+      "image_dib_decode",
+      "image_dib_encode",
+      "image_tiff_decode",
+      "image_tiff_encode",
+      "image_raw_decode",
+      "image_exr_decode",
+      "image_exr_encode",
+      "image_radiance_decode",
+      "image_pfm_decode",
+      "image_jxl_decode",
+      "image_jxl_encode",
+      "image_avif_encode"
+    ],
+    "id": "image"
+  }
+]
